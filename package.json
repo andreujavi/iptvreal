@@ -1,72 +1,39 @@
-{
-"name": "iptv-desktop-pro",
-"version": "1.1.0",
-"description": "IPTV Pro — Live TV, Películas VOD, Series y Videoconferencia Relay (WebSocket)",
-"main": "main.js",
-"scripts": {
-"start": "node server.js",
-"electron": "electron .",
-"pack:win": "electron-builder --win"
-},
+﻿{
+  "name": "iptv-desktop-pro",
+  "version": "1.1.0",
+  "description": "IPTV Pro — Live TV, Películas VOD, Series y Videoconferencia Relay (WebSocket)",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server.js",
+    "electron": "electron .",
+    "pack:win": "electron-builder --win"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0"
+  },
   "build": {
-    "appId": "com.iptvdesktop.pro",
+    "appId": "com.xavi.iptvdesktoppro",
     "productName": "IPTV Desktop Pro",
     "directories": {
       "output": "dist-win"
     },
-    "files": [
-      "main.js",
-      "preload.js",
-      "index.html",
-      "renderer.js",
-      "node_modules/mpegts.js/dist/mpegts.js",
-      "node_modules/hls.js/dist/hls.min.js"
-    ],
-
-
-    "extraResources": [
-      {
-        "from": "bin",
-        "to": "bin",
-        "filter": [
-          "**/*"
-        ]
-      }
-    ],
     "win": {
+      "icon": "build/icon.ico",
       "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
+        "nsis",
+        "portable"
       ]
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
     }
-  },
-  "dependencies": {
-    "@capacitor/android": "^8.6.3",
-    "@capacitor/cli": "^8.6.3",
-    "@capacitor/core": "^8.6.3",
-    "hls.js": "^1.7.4",
-    "mpegts.js": "^1.8.2",
-    "ws": "^8.23.4"
-  },
-  "devDependencies": {
-    "electron": "^45.5.0",
-    "electron-builder": "^26.18.0",
   }
-    "scripts": { "start": "node server.js" }
 }
