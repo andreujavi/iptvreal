@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070a12" />
+  <title>IPTV Pro — Inicio, Live, Películas, Series y Configuración</title>
+  <style>
+    :root {
+      --bg-1: #060913;
+      --bg-2: #0e1628;
+      --panel: rgba(15, 23, 42, 0.9);
+      --panel-2: rgba(24, 35, 62, 0.85);
+      --border: rgba(148, 163, 184, 0.22);
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus,
+    select:focus,
+    input:focus,
+    textarea:focus,
+    video:focus,
+    [tabindex="0"]:focus {
+      outline: 3px solid var(--accent) !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.28);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 18% 12%, #172a5e 0%, var(--bg-2) 48%, var(--bg-1) 100%);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    .app-page {
+      display: none;
+      min-height: 100vh;
+      width: 100%;
+      padding: 18px;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .app-page.active {
+      display: flex;
+    }
+
+    .home-container {
+      max-width: 1180px;
+      width: 100%;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .home-topbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-pill {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #040914;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      letter-spacing: 0.4px;
+    }
+
+    .home-title {
+      margin: 0;
+      font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+    }
+
+    .home-subtitle {
+      margin: 3px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      background: rgba(9, 14, 28, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .hub-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hub-card {
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 28px 24px;
+      color: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 185px;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .hub-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.26), transparent 60%);
+      pointer-events: none;
+    }
+
+    .hub-card:hover,
+    .hub-card:focus {
+      transform: translateY(-4px) scale(1.015);
+      border-color: #ffffff;
+    }
+
+    .card-live {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.35);
+    }
+
+    .card-movies {
+      background: linear-gradient(135deg, #9333ea 0%, #be185d 100%);
+      box-shadow: 0 10px 28px rgba(147, 51, 234, 0.35);
+    }
+
+    .card-series {
+      background: linear-gradient(135deg, #ea580c 0%, #b45309 100%);
+      box-shadow: 0 10px 28px rgba(234, 88, 12, 0.35);
+    }
+
+    .card-config {
+      background: linear-gradient(135deg, #059669 0%, #0f766e 100%);
+      box-shadow: 0 10px 28px rgba(5, 150, 105, 0.35);
+    }
+
+    .hub-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hub-icon {
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .hub-arrow {
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.26);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .hub-name {
+      margin: 14px 0 6px;
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+    }
+
+    .hub-desc {
+      margin: 0;
+      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .hub-counter {
+      margin-top: 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.28);
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 8px;
+      align-self: flex-start;
+    }
+
+    .subpage-header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .subpage-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .subpage-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn.back-btn {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #ffffff;
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #040914;
+      border: none;
+      font-weight: 800;
+    }
+
+    .btn.success {
+      background: linear-gradient(135deg, #22c55e, #059669);
+      color: #031409;
+      border: none;
+      font-weight: 800;
+    }
+
+    .btn.call-btn {
+      background: linear-gradient(135deg, #06b6d4, #6366f1);
+      color: #ffffff;
+      border: none;
+      font-weight: 800;
+    }
+
+    .catalog-workspace {
+      display: grid;
+      grid-template-columns: minmax(310px, 410px) 1fr;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (max-width: 900px) {
+      .catalog-workspace {
+        grid-template-columns: 1fr;
+      }
+      .player-column {
+        order: 1;
+      }
+      .list-column {
+        order: 2;
+      }
+    }
+
+    .card-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(8, 13, 25, 0.92);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .textarea-field {
+      resize: vertical;
+    }
+
+    .row-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .items-scroll {
+      display: grid;
+      gap: 7px;
+      max-height: 62vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 4px;
+      align-content: start;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .item-btn {
+      width: 100%;
+      min-height: 48px;
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .item-btn:hover,
+    .item-btn.playing {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .item-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-group {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-toggle {
+      min-width: 44px;
+      min-height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .fav-toggle.is-fav {
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.6);
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #000;
+      object-fit: contain;
+    }
+
+    .video-stage.native-active video {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .status-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+      background: rgba(8, 13, 25, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .episodes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .config-wrapper {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    body.app-fullscreen {
+      overflow: hidden !important;
+      padding: 0 !important;
+    }
+
+    body.app-fullscreen .subpage-header,
+    body.app-fullscreen .list-column,
+    body.app-fullscreen .player-toolbar,
+    body.app-fullscreen .status-line,
+    body.app-fullscreen #seriesEpisodesCard {
+      display: none !important;
+    }
+
+    body.app-fullscreen .app-page.active,
+    body.app-fullscreen .catalog-workspace,
+    body.app-fullscreen .player-column {
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      background: #000 !important;
+      display: block !important;
+    }
+
+    body.app-fullscreen .video-stage {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      aspect-ratio: auto !important;
+      border: none !important;
+      border-radius: 0 !important;
+      z-index: 99990 !important;
+    }
+
+    .exit-fs-btn {
+      display: none;
+      position: fixed;
+      top: max(14px, var(--safe-top));
+      right: max(14px, var(--safe-right));
+      z-index: 100000;
+      background: rgba(7, 10, 18, 0.85);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    body.app-fullscreen .exit-fs-btn {
+      display: inline-block;
+    }
+
+    /* === WIDGET FLOTANTE ARRASTRABLE DE VIDEOCONFERENCIA BIDIRECCIONAL LADO A LADO === */
+    .pip-call-widget {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      width: 440px;
+      max-width: calc(100vw - 24px);
+      background: rgba(9, 14, 28, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(56, 189, 248, 0.6);
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
+      z-index: 100050;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .pip-call-widget.open {
+      display: flex;
+    }
+
+    .pip-call-widget.size-sm { width: 320px; }
+    .pip-call-widget.size-md { width: 440px; }
+    .pip-call-widget.size-lg { width: 620px; }
+
+    .pip-call-widget.minimized .pip-videos-area,
+    .pip-call-widget.minimized .pip-controls-bar,
+    .pip-call-widget.minimized .pip-settings-panel {
+      display: none !important;
+    }
+
+    .pip-call-header {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.98), rgba(30, 58, 138, 0.9));
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: grab;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .pip-call-header:active {
+      cursor: grabbing;
+    }
+
+    .pip-call-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .pip-dot.live {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .pip-header-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .pip-icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.8);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .pip-icon-btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    /* DOS PANTALLITAS UNA AL LADO DE LA OTRA */
+    .pip-videos-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px;
+      background: #020617;
+    }
+
+    .pip-videos-area.layout-stacked {
+      grid-template-columns: 1fr;
+    }
+
+    .pip-pane {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0f172a;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .pip-pane video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #020617;
+    }
+
+    .pip-pane video.mirrored {
+      transform: scaleX(-1);
+    }
+
+    .pip-pane-label {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: rgba(2, 6, 23, 0.78);
+      color: #e2e8f0;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 2;
+    }
+
+    .pip-remote-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.7rem;
+      text-align: center;
+      padding: 8px;
+      pointer-events: none;
+    }
+
+    .pip-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 7px 8px;
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .pip-ctrl-btn {
+      flex: 1;
+      min-width: 58px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 0 6px;
+    }
+
+    .pip-ctrl-btn.off {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(239, 68, 68, 0.7);
+      color: #fecaca;
+    }
+
+    .pip-ctrl-btn.active {
+      background: rgba(56, 189, 248, 0.26);
+      border-color: rgba(56, 189, 248, 0.75);
+      color: #e0f2fe;
+    }
+
+    /* PANEL DE AJUSTES COMPLETOS DE VIDEOLLAMADA */
+    .pip-settings-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      background: #0a1020;
+      border-top: 1px solid rgba(56, 189, 248, 0.3);
+      max-height: 290px;
+      overflow-y: auto;
+      font-size: 0.76rem;
+    }
+
+    .pip-settings-panel.open {
+      display: flex;
+    }
+
+    .pip-setting-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .pip-setting-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .pip-setting-label {
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .pip-select, .pip-input {
+      width: 100%;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      padding: 2px 6px;
+      font-size: 0.74rem;
+    }
+
+    .pip-check-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <button id="exitFullscreenBtn" class="exit-fs-btn" type="button" tabindex="0">✕ Salir pantalla completa</button>
+
+  <section id="page-home" class="app-page active" aria-label="Página de Inicio">
+    <div class="home-container">
+      <header class="home-topbar">
+        <div class="brand-wrap">
+          <span class="brand-pill">IPTV PRO</span>
+          <div>
+            <h1 class="home-title">Menú Principal</h1>
+            <p class="home-subtitle">Selecciona una sección para abrir su página dedicada</p>
+          </div>
+        </div>
+        <div class="row-flex">
+          <button id="openPipHomeBtn" class="btn call-btn" type="button" tabindex="0">📹 Videollamada</button>
+          <div id="homeGlobalStatus" class="status-pill">Listo · Configura tu lista para empezar</div>
+        </div>
+      </header>
+
+      <main class="hub-grid">
+        <button id="goLiveBtn" class="hub-card card-live" data-navigate="live" type="button" tabindex="0">
+          <div class="hub-card-top">
+            <span class="hub-icon">📺</span>
+            <span class="hub-arrow">Abrir página →</span>
+          </div>
+          <div>
+            <h2 class="hub-name">Live</h2>
+            <p class="hub-desc">Televisión en directo, canales TDT, deportes y zapping instantáneo.</p>
+          </div>
+          <span id="homeLiveCount" class="hub-counter">0 canales disponibles</span>
+        </button>
+
+        <button id="goMoviesBtn" class="hub-card card-movies" data-navigate="movies" type="button" tabindex="0">
+          <div class="hub-card-top">
+            <span class="hub-icon">🎬</span>
+            <span class="hub-arrow">Abrir página →</span>
+          </div>
+          <div>
+            <h2 class="hub-name">Películas</h2>
+            <p class="hub-desc">Catálogo completo de cine VOD bajo demanda organizado por categorías.</p>
+          </div>
+          <span id="homeMoviesCount" class="hub-counter">0 películas disponibles</span>
+        </button>
+
+        <button id="goSeriesBtn" class="hub-card card-series" data-navigate="series" type="button" tabindex="0">
+          <div class="hub-card-top">
+            <span class="hub-icon">🎞️</span>
+            <span class="hub-arrow">Abrir página →</span>
+          </div>
+          <div>
+            <h2 class="hub-name">Series</h2>
+            <p class="hub-desc">Explora series completas, selecciona temporada y reproduce cada episodio.</p>
+          </div>
+          <span id="homeSeriesCount" class="hub-counter">0 series disponibles</span>
+        </button>
+
+        <button id="goConfigBtn" class="hub-card card-config" data-navigate="config" type="button" tabindex="0">
+          <div class="hub-card-top">
+            <span class="hub-icon">⚙️</span>
+            <span class="hub-arrow">Abrir página →</span>
+          </div>
+          <div>
+            <h2 class="hub-name">Configuración</h2>
+            <p class="hub-desc">Conecta tu cuenta Xtream Codes o carga tu lista M3U / M3U8.</p>
+          </div>
+          <span id="homeConfigBadge" class="hub-counter">Ajustes y fuentes IPTV</span>
+        </button>
+      </main>
+    </div>
+  </section>
+
+  <section id="page-catalog" class="app-page" aria-label="Página de Catálogo y Reproducción">
+    <header class="subpage-header">
+      <div class="subpage-left">
+        <button id="catalogBackBtn" class="btn back-btn" data-navigate="home" type="button" tabindex="0">← Inicio</button>
+        <h2 id="catalogPageTitle" class="subpage-title">📺 Live TV</h2>
+      </div>
+      <nav class="quick-nav" aria-label="Cambiar de página">
+        <button id="openPipCatalogBtn" class="btn call-btn" type="button" tabindex="0">📹 Videollamada</button>
+        <button class="btn" data-navigate="live" type="button" tabindex="0">Live</button>
+        <button class="btn" data-navigate="movies" type="button" tabindex="0">Películas</button>
+        <button class="btn" data-navigate="series" type="button" tabindex="0">Series</button>
+        <button class="btn" data-navigate="config" type="button" tabindex="0">Configuración</button>
+      </nav>
+    </header>
+
+    <div class="catalog-workspace">
+      <aside class="card-box list-column">
+        <input id="searchBox" class="input-field" type="search" placeholder="Buscar por título o categoría..." tabindex="0" />
+        <div class="row-flex">
+          <select id="categorySelect" class="select-field" style="flex: 1;" tabindex="0">
+            <option value="__ALL__">Todas las categorías</option>
+            <option value="__FAV__">★ Favoritos</option>
+          </select>
+          <button id="resetFilterBtn" class="btn" type="button" tabindex="0">Limpiar</button>
+        </div>
+        <div id="catalogItemsList" class="items-scroll" role="listbox"></div>
+      </aside>
+
+      <main class="card-box player-column">
+        <div class="row-flex player-toolbar" style="justify-content: space-between;">
+          <strong id="nowPlayingLabel" style="font-size: 1rem;">Selecciona un elemento de la lista</strong>
+          <div class="row-flex">
+            <select id="engineSelector" class="select-field" style="max-width: 240px;" tabindex="0">
+              <option value="auto" selected>Motor: Dual Turbo (Exo + VLC)</option>
+              <option value="exo">Motor ExoPlayer / Turbo Baja Latencia</option>
+              <option value="vlc">Motor VLC Hardware (Todos los códecs)</option>
+              <option value="ffmpeg">Motor FFmpeg Universal (PC)</option>
+            </select>
+            <button id="fullscreenBtn" class="btn primary" type="button" tabindex="0">Pantalla completa</button>
+            <button id="fixAudioBtn" class="btn" type="button" tabindex="0">🔊 Rescatar Audio/Vídeo</button>
+            <button id="stopBtn" class="btn" type="button" tabindex="0">Detener</button>
+            <button id="externalBtn" class="btn" type="button" tabindex="0">Abrir en VLC</button>
+          </div>
+        </div>
+
+        <div id="videoStage" class="video-stage" tabindex="0">
+          <video id="videoPlayer" controls playsinline webkit-playsinline></video>
+        </div>
+
+        <div id="seriesEpisodesCard" class="card-box" style="display: none; padding: 10px;">
+          <div class="row-flex" style="justify-content: space-between;">
+            <strong id="selectedSeriesName">Episodios</strong>
+            <select id="seasonDropdown" class="select-field" style="max-width: 190px;" tabindex="0"></select>
+          </div>
+          <div id="episodesGrid" class="episodes-grid"></div>
+        </div>
+
+        <div id="catalogStatusLine" class="status-line">Listo para reproducir.</div>
+      </main>
+    </div>
+  </section>
+
+  <section id="page-config" class="app-page" aria-label="Página de Configuración">
+    <header class="subpage-header">
+      <div class="subpage-left">
+        <button id="configBackBtn" class="btn back-btn" data-navigate="home" type="button" tabindex="0">← Inicio</button>
+        <h2 class="subpage-title">⚙️ Configuración de Listas IPTV</h2>
+      </div>
+      <nav class="quick-nav">
+        <button class="btn" data-navigate="live" type="button" tabindex="0">Ir a Live</button>
+        <button class="btn" data-navigate="movies" type="button" tabindex="0">Ir a Películas</button>
+        <button class="btn" data-navigate="series" type="button" tabindex="0">Ir a Series</button>
+      </nav>
+    </header>
+
+    <div class="config-wrapper">
+      <div class="card-box">
+        <label class="field-label" for="sourceTypeSelect">Tipo de fuente IPTV</label>
+        <select id="sourceTypeSelect" class="select-field" tabindex="0">
+          <option value="xtream" selected>Xtream Codes API (Host + Usuario + Contraseña)</option>
+          <option value="m3u">Lista M3U / M3U8 (URL o texto directo)</option>
+        </select>
+
+        <div id="xtreamFields" style="display: grid; gap: 10px;">
+          <label class="field-label" for="xtreamHostInput">Servidor / Host Xtream</label>
+          <input id="xtreamHostInput" class="input-field" type="url" placeholder="http://servidor:8080" tabindex="0" />
+
+          <div class="row-flex">
+            <div style="flex: 1; min-width: 180px;">
+              <label class="field-label" for="xtreamUserInput">Usuario</label>
+              <input id="xtreamUserInput" class="input-field" type="text" placeholder="Usuario" tabindex="0" />
+            </div>
+            <div style="flex: 1; min-width: 180px;">
+              <label class="field-label" for="xtreamPassInput">Contraseña</label>
+              <input id="xtreamPassInput" class="input-field" type="password" placeholder="Contraseña" tabindex="0" />
+            </div>
+          </div>
+
+          <label class="field-label" for="xtreamFormatSelect">Formato preferido para Live TV</label>
+          <select id="xtreamFormatSelect" class="select-field" tabindex="0">
+            <option value="ts" selected>MPEG-TS (.ts)</option>
+            <option value="m3u8">HLS (.m3u8)</option>
+          </select>
+        </div>
+
+        <div id="m3uFields" style="display: none; gap: 10px;">
+          <label class="field-label" for="m3uUrlInput">Enlace URL M3U / M3U8</label>
+          <input id="m3uUrlInput" class="input-field" type="url" placeholder="http://servidor/lista.m3u" tabindex="0" />
+
+          <label class="field-label" for="m3uRawTextarea">O pega aquí el contenido #EXTM3U directamente</label>
+          <textarea id="m3uRawTextarea" class="textarea-field" rows="6" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;General&quot;,Canal 1&#10;http://ejemplo.com/live.m3u8" tabindex="0"></textarea>
+        </div>
+
+        <div class="row-flex" style="margin-top: 6px;">
+          <button id="loadAllSourcesBtn" class="btn success" type="button" tabindex="0">Cargar Live, Películas y Series</button>
+          <button id="saveSettingsBtn" class="btn primary" type="button" tabindex="0">Guardar configuración</button>
+        </div>
+
+        <div id="configStatusLine" class="status-line">Introduce los datos de tu proveedor y pulsa "Cargar Live, Películas y Series".</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- === VENTANA ARRASTRABLE DE VIDEOCONFERENCIA BIDIRECCIONAL LADO A LADO (NO P2P) === -->
+  <div id="pipCallWidget" class="pip-call-widget size-md" aria-label="Videoconferencia flotante lado a lado">
+    <div id="pipCallHeader" class="pip-call-header" title="Arrastra para mover por la pantalla">
+      <div class="pip-call-title">
+        <span id="pipStatusDot" class="pip-dot"></span>
+        <span id="pipStatusText">Videollamada lista</span>
+      </div>
+      <div class="pip-header-btns">
+        <button id="pipLayoutBtn" class="pip-icon-btn" type="button" title="Cambiar diseño (Lado a lado / Apilado)">◫</button>
+        <button id="pipSizeBtn" class="pip-icon-btn" type="button" title="Cambiar tamaño (Pequeño / Mediano / Grande)">⤢</button>
+        <button id="pipMinimizeBtn" class="pip-icon-btn" type="button" title="Minimizar / Restaurar">—</button>
+        <button id="pipCloseBtn" class="pip-icon-btn" type="button" title="Cerrar videollamada">✕</button>
+      </div>
+    </div>
+
+    <!-- DOS PANTALLITAS UNA AL LADO DE LA OTRA -->
+    <div id="pipVideosArea" class="pip-videos-area">
+      <div class="pip-pane">
+        <span class="pip-pane-label">Tú (Local)</span>
+        <video id="pipLocalVideo" class="mirrored" autoplay muted playsinline></video>
+      </div>
+      <div class="pip-pane">
+        <span class="pip-pane-label">Contacto (Remoto)</span>
+        <video id="pipRemoteVideo" autoplay playsinline></video>
+        <div id="pipRemotePlaceholder" class="pip-remote-placeholder">
+          <span>Esperando servidor</span>
+          <span style="margin-top:3px; opacity:0.8;">Configura tu sala en <b>⚙️ Ajustes</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pip-controls-bar">
+      <button id="pipMicBtn" class="pip-ctrl-btn" type="button" title="Silenciar / Activar micrófono">🎤 Mic</button>
+      <button id="pipCamBtn" class="pip-ctrl-btn" type="button" title="Apagar / Encender cámara">📷 Cam</button>
+      <button id="pipScreenBtn" class="pip-ctrl-btn" type="button" title="Compartir pantalla">🖥 Pant</button>
+      <button id="pipConnectBtn" class="pip-ctrl-btn active" type="button" title="Conectar / Desconectar sala">🔌 Conectar</button>
+      <button id="pipSettingsBtn" class="pip-ctrl-btn" type="button" title="Todos los ajustes de vídeo y audio">⚙️ Ajustes</button>
+    </div>
+
+    <!-- PANEL DE TODOS LOS AJUSTES POSIBLES -->
+    <div id="pipSettingsPanel" class="pip-settings-panel">
+      <div class="pip-setting-row">
+        <span class="pip-setting-label">Servidor de Videollamada (WebSocket Relay, SIN P2P)</span>
+        <input id="pipServerUrl" class="pip-input" type="url" value="wss://servidor-videollamada/ws" placeholder="wss://tu-servidor:puerto/ws" />
+      </div>
+      <div class="pip-setting-grid">
+        <div class="pip-setting-row">
+          <span class="pip-setting-label">Nombre de Sala / Canal</span>
+          <input id="pipRoomId" class="pip-input" type="text" value="sala-iptv-1" placeholder="sala-1" />
+        </div>
+        <div class="pip-setting-row">
+          <span class="pip-setting-label">Tu Nombre visible</span>
+          <input id="pipUserName" class="pip-input" type="text" value="Usuario" placeholder="Tu nombre" />
+        </div>
+      </div>
+
+      <div class="pip-setting-row">
+        <span class="pip-setting-label">Cámara (Dispositivo de vídeo)</span>
+        <select id="pipCameraSelect" class="pip-select"></select>
+      </div>
+      <div class="pip-setting-row">
+        <span class="pip-setting-label">Micrófono (Entrada de audio)</span>
+        <select id="pipMicSelect" class="pip-select"></select>
+      </div>
+      <div class="pip-setting-row">
+        <span class="pip-setting-label">Altavoces (Salida de audio)</span>
+        <select id="pipSpeakerSelect" class="pip-select"></select>
+      </div>
+
+      <div class="pip-setting-grid">
+        <div class="pip-setting-row">
+          <span class="pip-setting-label">Resolución</span>
+          <select id="pipResolutionSelect" class="pip-select">
+            <option value="320x240">240p (Baja)</option>
+            <option value="640x360" selected>360p (Fluida)</option>
+            <option value="1280x720">720p (HD)</option>
+            <option value="1920x1080">1080p (Full HD)</option>
+          </select>
+        </div>
+        <div class="pip-setting-row">
+          <span class="pip-setting-label">FPS (Cuadros/seg)</span>
+          <select id="pipFpsSelect" class="pip-select">
+            <option value="15" selected>15 FPS</option>
+            <option value="24">24 FPS</option>
+            <option value="30">30 FPS</option>
+            <option value="60">60 FPS</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="pip-setting-row">
+        <span class="pip-setting-label">Volumen del contacto: <b id="pipVolumeValue">100%</b></span>
+        <input id="pipVolumeSlider" type="range" min="0" max="100" value="100" style="width:100%;" />
+      </div>
+
+      <div class="pip-setting-grid">
+        <label class="pip-check-row"><input id="pipMirrorCheck" type="checkbox" checked /> Espejo en mi cámara</label>
+        <label class="pip-check-row"><input id="pipEchoCheck" type="checkbox" checked /> Cancelación de eco</label>
+        <label class="pip-check-row"><input id="pipNoiseCheck" type="checkbox" checked /> Supresión de ruido</label>
+        <label class="pip-check-row"><input id="pipGainCheck" type="checkbox" checked /> Ganancia automática</label>
+      </div>
+
+      <div class="row-flex" style="margin-top:4px;">
+        <button id="pipApplySettingsBtn" class="pip-ctrl-btn active" type="button">Aplicar y guardar ajustes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./node_modules/mpegts.js/dist/mpegts.js"></script>
+  <script src="./node_modules/hls.js/dist/hls.min.js"></script>
+  <script>
+
+
+  // ==========================================================
+  // CONFIGURACIÓN PRINCIPAL (RENDER / LOCAL)
+  // ==========================================================
+  const ROOM_ID = localStorage.getItem('camstream_room_id') || 'camstream-sala-1';
+
+  // 1. Aquí va tu URL de Render (con https:// y SIN barra / al final)
+  const DEFAULT_SERVER_URL = 'https://camstream-1.onrender.com';
+
+  // 2. Aquí van los servidores STUN + tus datos de ExpressTURN
+  const rtcConfig = {
+      iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          {
+              urls: [
+                  'turn:relay1.expressturn.com:3478?transport=udp',
+                  'turn:relay1.expressturn.com:3478?transport=tcp',
+                  'turns:relay1.expressturn.com:5349?transport=tcp'
+              ],
+              username: '000000002111173653',
+              credential: 'g91nvjMpDOU2UYFJ6NDB0V48Alo='
+          }
+      ]
+  };
+
+
+  let socket = null;
+  let localStream = null;
+  let peerConnection = null;
+  let hlsInstance = null;
+    (() => {
+      "use strict";
+
+      const STATE_STORAGE_KEY = "iptv_pro_multipage_v2";
+
+      const state = {
+        currentPage: "home",
+        isLoadingCatalog: false,
+        data: { live: [], movies: [], series: [] },
+        favorites: [],
+        source: {
+          type: "xtream",
+          host: "",
+          username: "",
+          password: "",
+          ext: "ts",
+          m3uUrl: "",
+          m3uRaw: ""
+        },
+        currentPlayingUrl: "",
+        currentPlayingTitle: "",
+        seriesEpisodes: [],
+        fullscreen: false,
+        hlsInstance: null,
+        mpegtsInstance: null,
+        rescueAttemptedForCurrent: false
+      };
+
+      const dom = {
+        pageHome: document.getElementById("page-home"),
+        pageCatalog: document.getElementById("page-catalog"),
+        pageConfig: document.getElementById("page-config"),
+
+        homeGlobalStatus: document.getElementById("homeGlobalStatus"),
+        homeLiveCount: document.getElementById("homeLiveCount"),
+        homeMoviesCount: document.getElementById("homeMoviesCount"),
+        homeSeriesCount: document.getElementById("homeSeriesCount"),
+
+        catalogPageTitle: document.getElementById("catalogPageTitle"),
+        searchBox: document.getElementById("searchBox"),
+        categorySelect: document.getElementById("categorySelect"),
+        resetFilterBtn: document.getElementById("resetFilterBtn"),
+        catalogItemsList: document.getElementById("catalogItemsList"),
+
+        nowPlayingLabel: document.getElementById("nowPlayingLabel"),
+        engineSelector: document.getElementById("engineSelector"),
+        videoStage: document.getElementById("videoStage"),
+        videoPlayer: document.getElementById("videoPlayer"),
+        fullscreenBtn: document.getElementById("fullscreenBtn"),
+        exitFullscreenBtn: document.getElementById("exitFullscreenBtn"),
+        fixAudioBtn: document.getElementById("fixAudioBtn"),
+        stopBtn: document.getElementById("stopBtn"),
+        externalBtn: document.getElementById("externalBtn"),
+        catalogStatusLine: document.getElementById("catalogStatusLine"),
+
+        seriesEpisodesCard: document.getElementById("seriesEpisodesCard"),
+        selectedSeriesName: document.getElementById("selectedSeriesName"),
+        seasonDropdown: document.getElementById("seasonDropdown"),
+        episodesGrid: document.getElementById("episodesGrid"),
+
+        sourceTypeSelect: document.getElementById("sourceTypeSelect"),
+        xtreamFields: document.getElementById("xtreamFields"),
+        xtreamHostInput: document.getElementById("xtreamHostInput"),
+        xtreamUserInput: document.getElementById("xtreamUserInput"),
+        xtreamPassInput: document.getElementById("xtreamPassInput"),
+        xtreamFormatSelect: document.getElementById("xtreamFormatSelect"),
+        m3uFields: document.getElementById("m3uFields"),
+        m3uUrlInput: document.getElementById("m3uUrlInput"),
+        m3uRawTextarea: document.getElementById("m3uRawTextarea"),
+        loadAllSourcesBtn: document.getElementById("loadAllSourcesBtn"),
+        saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+        configStatusLine: document.getElementById("configStatusLine")
+      };
+
+      function getNativeAndroidPlugin() {
+        const cap = window.Capacitor;
+        if (cap && cap.Plugins && cap.Plugins.IptvNativePlayer) {
+          return cap.Plugins.IptvNativePlayer;
+        }
+        return null;
+      }
+
+      async function startPlayback(url, title, isRescuePass = false) {
+        if (!url) return;
+        await stopPlayback(true);
+        if (!isRescuePass) state.rescueAttemptedForCurrent = false;
+
+        const cleanUrl = normalizeUrl(url);
+        state.currentPlayingUrl = cleanUrl;
+        state.currentPlayingTitle = title || cleanUrl;
+
+        if (dom.nowPlayingLabel) dom.nowPlayingLabel.textContent = state.currentPlayingTitle;
+        setCatalogStatus(`Conectando: ${state.currentPlayingTitle}...`);
+        renderCatalogItems();
+
+        const selectedEngine = dom.engineSelector ? dom.engineSelector.value : "auto";
+        const nativePlugin = getNativeAndroidPlugin();
+
+        if (nativePlugin && typeof nativePlugin.playEmbedded === "function" && selectedEngine !== "ffmpeg") {
+          const rect = getVideoStageBounds();
+          const nativeEngine = selectedEngine === "vlc" ? "vlc" : selectedEngine === "exo" ? "exo" : "auto";
+          try {
+            if (dom.videoStage) dom.videoStage.classList.add("native-active");
+            const res = await nativePlugin.playEmbedded({ url: cleanUrl, title: state.currentPlayingTitle, engine: nativeEngine, ...rect });
+            if (res && res.ok) {
+              setCatalogStatus(`Reproduciendo (${nativeEngine === "vlc" ? "VLC Hardware" : "Motor Dual Nativo"}): ${state.currentPlayingTitle}`);
+              return;
+            }
+          } catch (err) {
+            if (dom.videoStage) dom.videoStage.classList.remove("native-active");
+            setCatalogStatus(`Aviso motor nativo (${err.message}), cambiando a reproductor web...`);
+          }
+        }
+
+        if (selectedEngine === "ffmpeg" && window.iptvBridge && typeof window.iptvBridge.getTranscodeUrl === "function") {
+          try {
+            const tr = await window.iptvBridge.getTranscodeUrl({ url: cleanUrl, mode: "full" });
+            if (tr && tr.ok && tr.url) {
+              playInMpegts(tr.url, false);
+              setCatalogStatus(`Reproduciendo (FFmpeg Universal H.264+AAC): ${state.currentPlayingTitle}`);
+              return;
+            }
+          } catch (_) {}
+        }
+
+        const lowerPath = cleanUrl.split("?")[0].toLowerCase();
+        const isVodOrSeriesFile =
+          state.currentPage === "movies" ||
+          state.currentPage === "series" ||
+          /\.(mkv|mp4|avi|mov|m4v|wmv|divx)$/i.test(lowerPath) ||
+          lowerPath.includes("/movie/") ||
+          lowerPath.includes("/series/");
+
+        if (isVodOrSeriesFile && /\.(mkv|avi|wmv|divx|vob|mpg|mpeg)$/i.test(lowerPath) && window.iptvBridge && typeof window.iptvBridge.getTranscodeUrl === "function") {
+          try {
+            const trFull = await window.iptvBridge.getTranscodeUrl({ url: cleanUrl, mode: "full" });
+            if (trFull && trFull.ok && trFull.url) {
+              playInMpegts(trFull.url, false);
+              setCatalogStatus(`Reproduciendo (FFmpeg H.264 + AAC): ${state.currentPlayingTitle}`);
+              return;
+            }
+          } catch (_) {}
+        }
+
+        if (lowerPath.endsWith(".m3u8")) {
+          playInHls(cleanUrl);
+        } else if (
+          lowerPath.endsWith(".ts") ||
+          lowerPath.endsWith(".m2ts") ||
+          lowerPath.endsWith(".flv") ||
+          (state.currentPage === "live" && !/\.[a-z0-9]{2,5}$/i.test(lowerPath))
+        ) {
+          let playbackUrl = cleanUrl;
+          if (window.iptvBridge && typeof window.iptvBridge.getTranscodeUrl === "function" && /^https?:\/\//i.test(cleanUrl)) {
+            try {
+              const proxied = await window.iptvBridge.getTranscodeUrl({ url: cleanUrl, mode: "proxy" });
+              if (proxied && proxied.ok && proxied.url) playbackUrl = proxied.url;
+            } catch (_) {}
+          }
+          playInMpegts(playbackUrl, state.currentPage === "live");
+        } else {
+          let mp4Url = cleanUrl;
+          if (window.iptvBridge && typeof window.iptvBridge.getTranscodeUrl === "function" && /^https?:\/\//i.test(cleanUrl)) {
+            try {
+              const proxiedMp4 = await window.iptvBridge.getTranscodeUrl({ url: cleanUrl, mode: "proxy-mp4" });
+              if (proxiedMp4 && proxiedMp4.ok && proxiedMp4.url) mp4Url = proxiedMp4.url;
+            } catch (_) {}
+          }
+          playInHtml5Video(mp4Url, cleanUrl);
+        }
+      }
+
+      function playInMpegts(streamUrl, isLiveStream) {
+        if (!window.mpegts || !window.mpegts.getFeatureList().mseLivePlayback) {
+          playInHtml5Video(streamUrl, streamUrl);
+          return;
+        }
+        const isFlv = streamUrl.split("?")[0].toLowerCase().endsWith(".flv");
+        const player = window.mpegts.createPlayer(
+          { type: isFlv ? "flv" : "mpegts", isLive: Boolean(isLiveStream), url: streamUrl },
+          { enableStashBuffer: false, fixAudioTimestampGap: true, autoCleanupSourceBuffer: true }
+        );
+        player.attachMediaElement(dom.videoPlayer);
+        player.load();
+        player.on(window.mpegts.Events.ERROR, (_type, detail) => {
+          setCatalogStatus(`Error de flujo (${detail}). Pulsa "Rescatar Audio/Vídeo" o "Abrir en VLC".`);
+        });
+        state.mpegtsInstance = player;
+        dom.videoPlayer.play().catch(() => {});
+        setCatalogStatus(`Reproduciendo (Turbo MSE): ${state.currentPlayingTitle}`);
+      }
+
+      function playInHls(streamUrl) {
+        if (window.Hls && window.Hls.isSupported()) {
+          const hls = new window.Hls({ enableWorker: true, lowLatencyMode: true });
+          hls.loadSource(streamUrl);
+          hls.attachMedia(dom.videoPlayer);
+          hls.on(window.Hls.Events.MANIFEST_PARSED, () => dom.videoPlayer.play().catch(() => {}));
+          hls.on(window.Hls.Events.ERROR, (_ev, data) => {
+            if (data && data.fatal) setCatalogStatus(`Error HLS (${data.details}). Pulsa "Rescatar Audio/Vídeo" o "Abrir en VLC".`);
+          });
+          state.hlsInstance = hls;
+          setCatalogStatus(`Reproduciendo (HLS): ${state.currentPlayingTitle}`);
+        } else {
+          playInHtml5Video(streamUrl, streamUrl);
+        }
+      }
+
+      function playInHtml5Video(playbackUrl, originalUrl) {
+        if (!dom.videoPlayer) return;
+        dom.videoPlayer.muted = false;
+        dom.videoPlayer.volume = 1.0;
+        dom.videoPlayer.src = playbackUrl;
+        dom.videoPlayer.load();
+        dom.videoPlayer.play().catch(() => {});
+        setCatalogStatus(`Reproduciendo: ${state.currentPlayingTitle}`);
+        dom.videoPlayer.onerror = async () => {
+          if (state.currentPlayingUrl === originalUrl && !state.rescueAttemptedForCurrent) await rescueMovieStream();
+        };
+        setTimeout(async () => {
+          if (!dom.videoPlayer || state.currentPlayingUrl !== originalUrl || state.rescueAttemptedForCurrent) return;
+          const blackVideo = dom.videoPlayer.videoWidth === 0;
+          const noAudioBytes = typeof dom.videoPlayer.webkitAudioDecodedByteCount === "number" && dom.videoPlayer.webkitAudioDecodedByteCount === 0 && dom.videoPlayer.currentTime > 1.2;
+          if (blackVideo || noAudioBytes) await rescueMovieStream();
+        }, 2500);
+      }
+
+      async function rescueMovieStream() {
+        if (!state.currentPlayingUrl) return;
+        state.rescueAttemptedForCurrent = true;
+        const targetUrl = state.currentPlayingUrl;
+        const targetTitle = state.currentPlayingTitle;
+        setCatalogStatus(`Activando decodificación universal (H.264 + AAC Estéreo) para ${targetTitle}...`);
+        const nativePlugin = getNativeAndroidPlugin();
+        if (nativePlugin && typeof nativePlugin.playEmbedded === "function") {
+          const nextEngine = dom.engineSelector && dom.engineSelector.value === "vlc" ? "exo" : "vlc";
+          if (dom.engineSelector) dom.engineSelector.value = nextEngine;
+          await startPlayback(targetUrl, targetTitle, true);
+          return;
+        }
+        if (window.iptvBridge && typeof window.iptvBridge.getTranscodeUrl === "function") {
+          try {
+            await stopPlayback(true);
+            state.currentPlayingUrl = targetUrl;
+            state.currentPlayingTitle = targetTitle;
+            const tr = await window.iptvBridge.getTranscodeUrl({ url: targetUrl, mode: "full" });
+            if (tr && tr.ok && tr.url) {
+              playInMpegts(tr.url, false);
+              setCatalogStatus(`Imagen y Audio rescatados (FFmpeg H.264 + AAC): ${targetTitle}`);
+              return;
+            }
+          } catch (_) {}
+        }
+        await openInExternalVlc();
+      }
+
+      async function stopPlayback(silent = false) {
+        if (dom.videoStage) dom.videoStage.classList.remove("native-active");
+        const nativePlugin = getNativeAndroidPlugin();
+        if (nativePlugin && typeof nativePlugin.stopEmbedded === "function") {
+          try { await nativePlugin.stopEmbedded(); } catch (_) {}
+        }
+        if (state.mpegtsInstance) {
+          try { state.mpegtsInstance.pause(); state.mpegtsInstance.unload(); state.mpegtsInstance.detachMediaElement(); state.mpegtsInstance.destroy(); } catch (_) {}
+          state.mpegtsInstance = null;
+        }
+        if (state.hlsInstance) {
+          try { state.hlsInstance.stopLoad(); state.hlsInstance.destroy(); } catch (_) {}
+          state.hlsInstance = null;
+        }
+        if (window.iptvBridge && typeof window.iptvBridge.stopTranscode === "function") {
+          try { await window.iptvBridge.stopTranscode(); } catch (_) {}
+        }
+        if (dom.videoPlayer) {
+          try { dom.videoPlayer.onerror = null; dom.videoPlayer.pause(); dom.videoPlayer.removeAttribute("src"); dom.videoPlayer.load(); } catch (_) {}
+        }
+        if (!silent) {
+          state.currentPlayingUrl = "";
+          state.currentPlayingTitle = "";
+          if (dom.nowPlayingLabel) dom.nowPlayingLabel.textContent = "Selecciona un elemento de la lista";
+          setCatalogStatus("Reproducción detenida.");
+          renderCatalogItems();
+        }
+      }
+
+      function getVideoStageBounds() {
+        if (!dom.videoStage) return { x: 0, y: 0, width: 0, height: 0 };
+        const rect = dom.videoStage.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        return { x: Math.max(0, Math.round(rect.left * dpr)), y: Math.max(0, Math.round(rect.top * dpr)), width: Math.max(1, Math.round(rect.width * dpr)), height: Math.max(1, Math.round(rect.height * dpr)) };
+      }
+
+      function syncNativeVideoBounds() {
+        const nativePlugin = getNativeAndroidPlugin();
+        if (nativePlugin && typeof nativePlugin.updateBounds === "function" && state.currentPlayingUrl) {
+          nativePlugin.updateBounds(getVideoStageBounds()).catch(() => {});
+        }
+      }
+
+      async function setFullscreen(enable) {
+        state.fullscreen = Boolean(enable);
+        document.body.classList.toggle("app-fullscreen", state.fullscreen);
+        const nativePlugin = getNativeAndroidPlugin();
+        const bounds = getVideoStageBounds();
+        if (nativePlugin && typeof nativePlugin.setFullscreen === "function") {
+          try { await nativePlugin.setFullscreen({ fullscreen: state.fullscreen, ...bounds }); } catch (_) {}
+        }
+        if (state.fullscreen && dom.videoStage && dom.videoStage.requestFullscreen && !nativePlugin) {
+          dom.videoStage.requestFullscreen().catch(() => {});
+        } else if (!state.fullscreen && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      async function openInExternalVlc() {
+        if (!state.currentPlayingUrl) { setCatalogStatus("Selecciona primero un canal, película o episodio."); return; }
+        const nativePlugin = getNativeAndroidPlugin();
+        if (nativePlugin && typeof nativePlugin.openExternal === "function") {
+          try { await nativePlugin.openExternal({ url: state.currentPlayingUrl, title: state.currentPlayingTitle }); return; } catch (_) {}
+        }
+        if (window.iptvBridge && typeof window.iptvBridge.openExternal === "function") {
+          await window.iptvBridge.openExternal(state.currentPlayingUrl);
+          return;
+        }
+        window.open(state.currentPlayingUrl, "_blank", "noopener,noreferrer");
+      }
+
+      function normalizeUrl(raw) {
+        const s = String(raw || "").trim();
+        if (!s) return "";
+        if (/^(https?|series):\/\//i.test(s)) return s;
+        return `http://${s}`;
+      }
+
+      function normalizeXtreamBaseHost(rawHost) {
+        const full = normalizeUrl(rawHost).replace(/\/+$/, "");
+        try { const parsed = new URL(full); return `${parsed.protocol}//${parsed.host}`; } catch (_) { return full; }
+      }
+
+      function setCatalogStatus(msg) { if (dom.catalogStatusLine) dom.catalogStatusLine.textContent = msg; }
+      function setConfigStatus(msg) { if (dom.configStatusLine) dom.configStatusLine.textContent = msg; }
+
+      function savePersistentState() {
+        try {
+          const safeSource = {
+            type: state.source.type || "xtream",
+            host: state.source.host || "",
+            username: state.source.username || "",
+            password: state.source.password || "",
+            ext: state.source.ext || "ts",
+            m3uUrl: state.source.m3uUrl || "",
+            m3uRaw: (state.source.m3uRaw || "").length <= 150000 ? state.source.m3uRaw : ""
+          };
+          localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({ favorites: state.favorites.slice(0, 500), source: safeSource }));
+        } catch (_) {}
+      }
+
+      function loadPersistentState() {
+        try {
+          try { localStorage.removeItem("iptv_pro_multipage_v1"); } catch (_) {}
+          const raw = localStorage.getItem(STATE_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.favorites)) state.favorites = parsed.favorites;
+          if (parsed && parsed.source) state.source = { ...state.source, ...parsed.source };
+        } catch (_) {}
+      }
+
+      function updateHomeSummary() {
+        const liveCount = state.data.live.length;
+        const moviesCount = state.data.movies.length;
+        const seriesCount = state.data.series.length;
+        const total = liveCount + moviesCount + seriesCount;
+        if (dom.homeLiveCount) dom.homeLiveCount.textContent = `${liveCount} canales disponibles`;
+        if (dom.homeMoviesCount) dom.homeMoviesCount.textContent = `${moviesCount} películas disponibles`;
+        if (dom.homeSeriesCount) dom.homeSeriesCount.textContent = `${seriesCount} series disponibles`;
+        if (dom.homeGlobalStatus) dom.homeGlobalStatus.textContent = total > 0 ? `Lista activa · ${total} elementos listos` : "Listo · Configura tu lista para empezar";
+      }
+
+      async function navigateToPage(pageName) {
+        const validPages = ["home", "live", "movies", "series", "config"];
+        const target = validPages.includes(pageName) ? pageName : "home";
+        if ((target === "home" || target === "config") && state.currentPlayingUrl) await stopPlayback(false);
+        state.currentPage = target;
+        if (dom.pageHome) dom.pageHome.classList.toggle("active", target === "home");
+        if (dom.pageCatalog) dom.pageCatalog.classList.toggle("active", ["live", "movies", "series"].includes(target));
+        if (dom.pageConfig) dom.pageConfig.classList.toggle("active", target === "config");
+        if (target === "home") { updateHomeSummary(); return; }
+        if (target === "config") { syncSourceFieldsVisibility(); return; }
+        const titles = { live: "📺 Live TV", movies: "🎬 Películas VOD", series: "🎞️ Series" };
+        if (dom.catalogPageTitle) dom.catalogPageTitle.textContent = titles[target] || "📺 Live TV";
+        if (dom.seriesEpisodesCard && target !== "series") dom.seriesEpisodesCard.style.display = "none";
+        if (dom.searchBox) dom.searchBox.value = "";
+        rebuildCategorySelect();
+        renderCatalogItems();
+        const hasSource = (state.source.type === "xtream" && state.source.host && state.source.username && state.source.password) || (state.source.type === "m3u" && (state.source.m3uUrl || state.source.m3uRaw));
+        if (hasSource && (state.data[target] || []).length === 0 && !state.isLoadingCatalog) {
+          setCatalogStatus(`Descargando catálogo de ${titles[target]}...`);
+          await loadAllSources();
+          rebuildCategorySelect();
+          renderCatalogItems();
+        }
+      }
+
+      function rebuildCategorySelect() {
+        if (!dom.categorySelect) return;
+        const list = state.data[state.currentPage] || [];
+        const groups = Array.from(new Set(list.map((i) => i.group || "General"))).sort((a, b) => a.localeCompare(b));
+        dom.categorySelect.innerHTML = "";
+        const optAll = document.createElement("option");
+        optAll.value = "__ALL__";
+        optAll.textContent = `Todas las categorías (${list.length})`;
+        dom.categorySelect.appendChild(optAll);
+        const optFav = document.createElement("option");
+        optFav.value = "__FAV__";
+        optFav.textContent = `★ Favoritos (${state.favorites.length})`;
+        dom.categorySelect.appendChild(optFav);
+        groups.forEach((g) => {
+          const opt = document.createElement("option");
+          opt.value = g;
+          opt.textContent = g;
+          dom.categorySelect.appendChild(opt);
+        });
+      }
+
+      function toggleFavorite(key) {
+        if (state.favorites.includes(key)) state.favorites = state.favorites.filter((f) => f !== key);
+        else state.favorites.push(key);
+        savePersistentState();
+        rebuildCategorySelect();
+        renderCatalogItems();
+      }
+
+      function renderCatalogItems() {
+        if (!dom.catalogItemsList) return;
+        const list = state.data[state.currentPage] || [];
+        const query = (dom.searchBox ? dom.searchBox.value : "").trim().toLowerCase();
+        const cat = dom.categorySelect ? dom.categorySelect.value : "__ALL__";
+        const filtered = list.filter((item) => {
+          const favKey = item.url || item.id;
+          if (cat === "__FAV__" && !state.favorites.includes(favKey)) return false;
+          if (cat !== "__ALL__" && cat !== "__FAV__" && (item.group || "General") !== cat) return false;
+          if (query && !item.name.toLowerCase().includes(query) && !(item.group || "").toLowerCase().includes(query)) return false;
+          return true;
+        });
+        dom.catalogItemsList.innerHTML = "";
+        if (!filtered.length) {
+          const empty = document.createElement("div");
+          empty.style.color = "var(--muted)";
+          empty.style.fontSize = "0.88rem";
+          empty.style.padding = "10px";
+          empty.textContent = "No hay elementos disponibles. Entra en Configuración para cargar tu lista IPTV.";
+          dom.catalogItemsList.appendChild(empty);
+          setCatalogStatus("0 elementos mostrados.");
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        filtered.slice(0, 600).forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.tabIndex = 0;
+          btn.className = item.url === state.currentPlayingUrl ? "item-btn playing" : "item-btn";
+          const t = document.createElement("span");
+          t.className = "item-title";
+          t.textContent = item.name;
+          const g = document.createElement("span");
+          g.className = "item-group";
+          g.textContent = item.group || "General";
+          btn.append(t, g);
+          btn.addEventListener("click", () => {
+            if (item.type === "series" || (Array.isArray(item.episodes) && item.episodes.length > 0)) openSeriesEpisodes(item);
+            else {
+              if (dom.seriesEpisodesCard) dom.seriesEpisodesCard.style.display = "none";
+              startPlayback(item.url, item.name, false);
+            }
+          });
+          const favKey = item.url || item.id;
+          const isFav = state.favorites.includes(favKey);
+          const favBtn = document.createElement("button");
+          favBtn.type = "button";
+          favBtn.tabIndex = 0;
+          favBtn.className = isFav ? "fav-toggle is-fav" : "fav-toggle";
+          favBtn.textContent = isFav ? "★" : "☆";
+          favBtn.addEventListener("click", () => toggleFavorite(favKey));
+          row.append(btn, favBtn);
+          frag.appendChild(row);
+        });
+        dom.catalogItemsList.appendChild(frag);
+        setCatalogStatus(`${filtered.length} elementos listos.`);
+      }
+
+      async function fetchRawHttp(url) {
+        const cleanUrl = normalizeUrl(url);
+        const nativePlugin = getNativeAndroidPlugin();
+        if (nativePlugin && typeof nativePlugin.httpGet === "function") {
+          const res = await nativePlugin.httpGet({ url: cleanUrl, timeout: 45000 });
+          if (res && typeof res.data === "string" && res.data.trim().length > 0 && (res.status >= 200 && res.status < 300)) return res.data;
+          if (res && res.status && res.status >= 400) throw new Error(`HTTP ${res.status}`);
+        }
+        if (window.iptvBridge && typeof window.iptvBridge.loadM3U === "function") {
+          const res = await window.iptvBridge.loadM3U(cleanUrl);
+          if (!res || !res.ok) throw new Error((res && res.error) || "Error descargando lista");
+          return String(res.text || "");
+        }
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp) {
+          const capRes = await window.Capacitor.Plugins.CapacitorHttp.get({ url: cleanUrl, connectTimeout: 45000, readTimeout: 45000, headers: { "User-Agent": "IPTVSmartersPro", "Accept": "*/*" } });
+          if (capRes && capRes.status >= 200 && capRes.status < 300) return typeof capRes.data === "string" ? capRes.data : JSON.stringify(capRes.data);
+        }
+        const r = await fetch(cleanUrl);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return await r.text();
+      }
+
+      function parseJsonFlexible(rawStr) {
+        let cleaned = String(rawStr || "").replace(/^\uFEFF/, "").trim();
+        if (!cleaned) return [];
+        const firstBracket = cleaned.indexOf("[");
+        const firstBrace = cleaned.indexOf("{");
+        if (firstBracket === -1 && firstBrace === -1) return [];
+        const startIdx = firstBracket !== -1 && (firstBrace === -1 || firstBracket < firstBrace) ? firstBracket : firstBrace;
+        if (startIdx > 0) cleaned = cleaned.slice(startIdx);
+        return JSON.parse(cleaned);
+      }
+
+      function extractXtreamCredsFromUrl(rawUrl) {
+        try {
+          const parsed = new URL(normalizeUrl(rawUrl));
+          const user = parsed.searchParams.get("username") || parsed.searchParams.get("user");
+          const pass = parsed.searchParams.get("password") || parsed.searchParams.get("pass");
+          if (user && pass) return { host: `${parsed.protocol}//${parsed.host}`, username: user, password: pass, ext: parsed.searchParams.get("output") === "m3u8" ? "m3u8" : "ts" };
+          const pathMatch = parsed.pathname.match(/^\/(?:live|movie|series)\/([^/]+)\/([^/]+)\//i);
+          if (pathMatch) return { host: `${parsed.protocol}//${parsed.host}`, username: decodeURIComponent(pathMatch[1]), password: decodeURIComponent(pathMatch[2]), ext: "ts" };
+        } catch (_) {}
+        return null;
+      }
+
+      function parseM3uPlaylist(rawText) {
+        const live = [];
+        const movies = [];
+        const seriesMap = new Map();
+        const text = String(rawText || "");
+        let start = 0;
+        const len = text.length;
+        let name = "";
+        let group = "General";
+        while (start < len) {
+          let end = text.indexOf("\n", start);
+          if (end === -1) end = len;
+          const line = text.slice(start, end).replace(/\r$/, "").trim();
+          start = end + 1;
+          if (!line) continue;
+          if (line.startsWith("#EXTINF")) {
+            const gMatch = line.match(/group-title\s*=\s*["']([^"']*)["']/i);
+            group = gMatch && gMatch[1].trim() ? gMatch[1].trim() : "General";
+            const comma = line.lastIndexOf(",");
+            name = comma >= 0 ? line.slice(comma + 1).trim() : "Canal";
+          } else if (!line.startsWith("#") && /^(https?|rtmp|rtsp):\/\//i.test(line)) {
+            const lowerUrl = line.split("?")[0].toLowerCase();
+            const groupLower = group.toLowerCase();
+            const rawTitle = name || line;
+            const epMatch = rawTitle.match(/^(.*?)\s*[-:|]?\s*(?:S(\d{1,2})\s*E(\d{1,3})|(\d{1,2})x(\d{1,3}))\b(.*)$/i);
+            const isSeries = lowerUrl.includes("/series/") || Boolean(epMatch) || /\b(series?|temporada|season)\b/i.test(groupLower);
+            const isMovie = !isSeries && (lowerUrl.includes("/movie/") || lowerUrl.includes("/vod/") || lowerUrl.includes("/film/") || /\.(mp4|mkv|avi|mov|m4v|wmv|divx|flv)$/i.test(lowerUrl) || /\b(vod|pel[ií]culas?|movies?|cine|cinema|estrenos|4k|uhd|disney|netflix|hbo|prime)\b/i.test(groupLower));
+            if (isSeries) {
+              const baseSeriesName = (epMatch && epMatch[1] ? epMatch[1].trim() : rawTitle).replace(/[-:|]+$/, "").trim() || rawTitle;
+              const seasonNum = epMatch ? String(Number(epMatch[2] || epMatch[4] || 1)) : "1";
+              const episodeNum = epMatch ? String(Number(epMatch[3] || epMatch[5] || 1)) : "";
+              const seriesKey = `${group.toLowerCase()}::${baseSeriesName.toLowerCase()}`;
+              if (!seriesMap.has(seriesKey)) {
+                seriesMap.set(seriesKey, { id: `m3u_ser_${seriesMap.size}`, type: "series", name: baseSeriesName, group, url: `series://m3u_${seriesMap.size}`, episodes: [] });
+              }
+              seriesMap.get(seriesKey).episodes.push({ season: seasonNum, episodeNum: episodeNum || String(seriesMap.get(seriesKey).episodes.length + 1), title: rawTitle, url: line });
+            } else if (isMovie) {
+              movies.push({ id: `m_${movies.length}`, type: "vod", name: rawTitle, group, url: line });
+            } else {
+              live.push({ id: `l_${live.length}`, type: "live", name: rawTitle, group, url: line });
+            }
+            name = "";
+            group = "General";
+          }
+        }
+        return { live, movies, series: Array.from(seriesMap.values()) };
+      }
+
+      async function openSeriesEpisodes(seriesItem) {
+        if (!dom.seriesEpisodesCard || !dom.episodesGrid) return;
+        setCatalogStatus(`Cargando episodios de ${seriesItem.name}...`);
+        try {
+          let episodes = [];
+          if (Array.isArray(seriesItem.episodes) && seriesItem.episodes.length > 0) {
+            episodes = seriesItem.episodes;
+          } else if (window.iptvBridge && typeof window.iptvBridge.loadSeriesInfo === "function") {
+            const res = await window.iptvBridge.loadSeriesInfo({ host: state.source.host, username: state.source.username, password: state.source.password, seriesId: seriesItem.seriesId });
+            if (!res.ok) throw new Error(res.error || "Error cargando episodios");
+            episodes = res.episodes || [];
+          } else {
+            const cleanHost = normalizeXtreamBaseHost(state.source.host);
+            const url = `${cleanHost}/player_api.php?username=${encodeURIComponent(state.source.username)}&password=${encodeURIComponent(state.source.password)}&action=get_series_info&series_id=${encodeURIComponent(seriesItem.seriesId)}`;
+            const raw = await fetchRawHttp(url);
+            const data = parseJsonFlexible(raw) || {};
+            const epMap = data && data.episodes ? data.episodes : {};
+            for (const sKey of Object.keys(epMap)) {
+              const list = Array.isArray(epMap[sKey]) ? epMap[sKey] : [];
+              for (const ep of list) {
+                if (!ep || ep.id == null) continue;
+                const ext = String(ep.container_extension || "mp4").replace(/^\.+/, "");
+                episodes.push({ season: String(sKey), episodeNum: ep.episode_num || "", title: ep.title || `T${sKey}E${ep.episode_num || ""}`, url: `${cleanHost}/series/${encodeURIComponent(state.source.username)}/${encodeURIComponent(state.source.password)}/${ep.id}.${ext}` });
+              }
+            }
+          }
+          state.seriesEpisodes = episodes;
+          dom.seriesEpisodesCard.style.display = "block";
+          if (dom.selectedSeriesName) dom.selectedSeriesName.textContent = seriesItem.name;
+          const seasons = Array.from(new Set(episodes.map((e) => String(e.season)))).sort((a, b) => Number(a) - Number(b));
+          if (dom.seasonDropdown) {
+            dom.seasonDropdown.innerHTML = "";
+            seasons.forEach((s) => {
+              const opt = document.createElement("option");
+              opt.value = s;
+              opt.textContent = `Temporada ${s}`;
+              dom.seasonDropdown.appendChild(opt);
+            });
+            if (seasons.length > 0) renderSeasonEpisodes(seasons[0], seriesItem.name);
+          }
+          setCatalogStatus(`${episodes.length} episodios disponibles.`);
+          syncNativeVideoBounds();
+        } catch (err) {
+          setCatalogStatus(`Error: ${err.message}`);
+        }
+      }
+
+      function renderSeasonEpisodes(season, seriesTitle) {
+        if (!dom.episodesGrid) return;
+        dom.episodesGrid.innerHTML = "";
+        state.seriesEpisodes.filter((e) => String(e.season) === String(season)).forEach((ep) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.tabIndex = 0;
+          btn.className = "btn";
+          btn.textContent = `T${ep.season}E${ep.episodeNum || "?"} · ${ep.title}`;
+          btn.addEventListener("click", () => startPlayback(ep.url, `${seriesTitle} - ${btn.textContent}`, false));
+          dom.episodesGrid.appendChild(btn);
+        });
+      }
+
+      async function fetchXtreamCatalog(creds, onProgress) {
+        const { host, username, password, ext } = creds;
+        if (window.iptvBridge && typeof window.iptvBridge.loadXtream === "function") {
+          const liveRes = await window.iptvBridge.loadXtream({ host, username, password, ext });
+          if (!liveRes.ok) throw new Error(liveRes.error || "Error cargando Xtream Live");
+          const vodRes = await window.iptvBridge.loadVod({ host, username, password });
+          const serRes = await window.iptvBridge.loadSeries({ host, username, password });
+          return { live: liveRes.items || [], movies: vodRes.ok ? vodRes.items || [] : [], series: serRes.ok ? serRes.items || [] : [] };
+        }
+        let cleanHost = normalizeXtreamBaseHost(host);
+        const toArray = (jsonStr) => {
+          try { const parsed = parseJsonFlexible(jsonStr); if (Array.isArray(parsed)) return parsed; if (parsed && typeof parsed === "object") return Object.values(parsed); } catch (_) {}
+          return [];
+        };
+        const toMap = (jsonStr) => new Map(toArray(jsonStr).map((c) => [String(c.category_id), c.category_name]));
+        if (onProgress) onProgress("Verificando servidor Xtream...");
+        try {
+          const authRaw = await fetchRawHttp(`${cleanHost}/player_api.php?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`);
+          const authJson = parseJsonFlexible(authRaw);
+          if (authJson && authJson.user_info && Number(authJson.user_info.auth) === 0) throw new Error("Usuario o contraseña incorrectos (auth=0).");
+          if (authJson && authJson.server_info && authJson.server_info.url) {
+            const parsedIn = new URL(cleanHost);
+            const srvProto = authJson.server_info.server_protocol ? `${String(authJson.server_info.server_protocol).replace(/:+$/, "")}:` : parsedIn.protocol;
+            const srvPort = srvProto === "https:" ? (authJson.server_info.https_port || parsedIn.port) : (authJson.server_info.port || parsedIn.port);
+            cleanHost = srvPort ? `${srvProto}//${authJson.server_info.url}:${srvPort}` : `${srvProto}//${authJson.server_info.url}`;
+          }
+        } catch (authErr) {
+          if (String(authErr.message || "").includes("auth=0")) throw authErr;
+        }
+        const base = `${cleanHost}/player_api.php?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
+        if (onProgress) onProgress("Descargando canales Live TV...");
+        const lCatsRaw = await fetchRawHttp(`${base}&action=get_live_categories`).catch(() => "[]");
+        const lStrRaw = await fetchRawHttp(`${base}&action=get_live_streams`).catch(() => "[]");
+        const lCats = toMap(lCatsRaw);
+        let live = toArray(lStrRaw).filter((ch) => ch && (ch.stream_id != null || ch.id != null)).map((ch) => {
+          const sid = ch.stream_id ?? ch.id;
+          return { id: `xtream_${sid}`, type: "live", name: ch.name || `Canal ${sid}`, group: lCats.get(String(ch.category_id)) || "General", url: `${cleanHost}/live/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${sid}.${ext || "ts"}` };
+        });
+        if (onProgress) onProgress(`Live (${live.length}). Descargando Películas VOD...`);
+        const vCatsRaw = await fetchRawHttp(`${base}&action=get_vod_categories`).catch(() => "[]");
+        const vCatsList = toArray(vCatsRaw);
+        const vCats = new Map(vCatsList.map((c) => [String(c.category_id), c.category_name]));
+        const vStrRaw = await fetchRawHttp(`${base}&action=get_vod_streams`).catch(() => "[]");
+        let vodRawItems = toArray(vStrRaw);
+        if (vodRawItems.length === 0 && vCatsList.length > 0) {
+          for (const vc of vCatsList.slice(0, 40)) {
+            if (!vc || vc.category_id == null) continue;
+            const byCatItems = toArray(await fetchRawHttp(`${base}&action=get_vod_streams&category_id=${encodeURIComponent(vc.category_id)}`).catch(() => "[]"));
+            if (byCatItems.length > 0) vodRawItems.push(...byCatItems);
+          }
+        }
+        let movies = vodRawItems.filter((m) => m && (m.stream_id != null || m.id != null || m.vod_id != null)).map((m) => {
+          const vid = m.stream_id ?? m.vod_id ?? m.id;
+          const mExt = String(m.container_extension || "mp4").replace(/^\.+/, "");
+          return { id: `vod_${vid}`, type: "vod", name: m.name || m.title || `Película ${vid}`, group: vCats.get(String(m.category_id)) || "Películas", url: `${cleanHost}/movie/${encodeURIComponent(username)}/${encodeURIComponent(password)}/${vid}.${mExt}` };
+        });
+        if (onProgress) onProgress(`Películas (${movies.length}). Descargando Series...`);
+        const sCatsRaw = await fetchRawHttp(`${base}&action=get_series_categories`).catch(() => "[]");
+        const sCatsList = toArray(sCatsRaw);
+        const sCats = new Map(sCatsList.map((c) => [String(c.category_id), c.category_name]));
+        const sStrRaw = await fetchRawHttp(`${base}&action=get_series`).catch(() => "[]");
+        let serRawItems = toArray(sStrRaw);
+        if (serRawItems.length === 0 && sCatsList.length > 0) {
+          for (const sc of sCatsList.slice(0, 40)) {
+            if (!sc || sc.category_id == null) continue;
+            const byCatItems = toArray(await fetchRawHttp(`${base}&action=get_series&category_id=${encodeURIComponent(sc.category_id)}`).catch(() => "[]"));
+            if (byCatItems.length > 0) serRawItems.push(...byCatItems);
+          }
+        }
+        let series = serRawItems.filter((s) => s && (s.series_id != null || s.id != null)).map((s) => {
+          const serId = s.series_id ?? s.id;
+          return { id: `series_${serId}`, type: "series", seriesId: serId, name: s.name || s.title || `Serie ${serId}`, group: sCats.get(String(s.category_id)) || "Series", url: `series://${serId}` };
+        });
+        if (movies.length === 0 || series.length === 0) {
+          if (onProgress) onProgress("Completando Películas y Series desde M3U Plus...");
+          const m3uRaw = await fetchRawHttp(`${cleanHost}/get.php?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}&type=m3u_plus&output=${encodeURIComponent(ext || "ts")}`).catch(() => "");
+          if (m3uRaw && m3uRaw.includes("#EXTINF")) {
+            const parsedM3u = parseM3uPlaylist(m3uRaw);
+            if (live.length === 0 && parsedM3u.live.length > 0) live = parsedM3u.live;
+            if (movies.length === 0 && parsedM3u.movies.length > 0) movies = parsedM3u.movies;
+            if (series.length === 0 && parsedM3u.series.length > 0) series = parsedM3u.series;
+          }
+        }
+        if (live.length === 0 && movies.length === 0 && series.length === 0) {
+          throw new Error("El servidor no devolvió canales, películas ni series. Revisa el Host (puerto) o credenciales.");
+        }
+        return { live, movies, series };
+      }
+
+      async function loadAllSources() {
+        if (state.isLoadingCatalog) return;
+        state.isLoadingCatalog = true;
+        if (dom.loadAllSourcesBtn) dom.loadAllSourcesBtn.disabled = true;
+        readInputsToSource();
+        savePersistentState();
+        setConfigStatus("Conectando con el servidor IPTV...");
+        try {
+          if (state.source.type === "m3u") {
+            let text = state.source.m3uRaw.trim();
+            const m3uUrlTrimmed = state.source.m3uUrl.trim();
+            const xtreamFromM3u = !text && m3uUrlTrimmed ? extractXtreamCredsFromUrl(m3uUrlTrimmed) : null;
+            if (xtreamFromM3u) {
+              try {
+                const xtData = await fetchXtreamCatalog(xtreamFromM3u, setConfigStatus);
+                if (xtData.live.length > 0 || xtData.movies.length > 0 || xtData.series.length > 0) {
+                  state.source.host = xtreamFromM3u.host;
+                  state.source.username = xtreamFromM3u.username;
+                  state.source.password = xtreamFromM3u.password;
+                  state.data.live = xtData.live;
+                  state.data.movies = xtData.movies;
+                  state.data.series = xtData.series;
+                  savePersistentState();
+                  updateHomeSummary();
+                  setConfigStatus(`¡Listo! Cargados ${xtData.live.length} Live, ${xtData.movies.length} Películas y ${xtData.series.length} Series.`);
+                  return;
+                }
+              } catch (_) {}
+            }
+            if (!text && m3uUrlTrimmed) {
+              setConfigStatus("Descargando lista M3U / M3U8...");
+              let downloadUrl = normalizeUrl(m3uUrlTrimmed);
+              if (/\/get\.php/i.test(downloadUrl) && !/[?&]type=/i.test(downloadUrl)) downloadUrl += (downloadUrl.includes("?") ? "&" : "?") + "type=m3u_plus";
+              text = await fetchRawHttp(downloadUrl);
+            }
+            if (!text) throw new Error("Introduce una URL M3U o pega texto #EXTM3U.");
+            const parsed = parseM3uPlaylist(text);
+            if (parsed.live.length === 0 && parsed.movies.length === 0 && parsed.series.length === 0) throw new Error("No se encontraron canales #EXTINF válidos.");
+            state.data.live = parsed.live;
+            state.data.movies = parsed.movies;
+            state.data.series = parsed.series;
+          } else {
+            let { host, username, password, ext } = state.source;
+            if (!host) throw new Error("Introduce el Servidor / Host.");
+            const embeddedCreds = extractXtreamCredsFromUrl(host);
+            if (embeddedCreds && (!username || !password)) {
+              host = embeddedCreds.host; username = embeddedCreds.username; password = embeddedCreds.password;
+              state.source.host = host; state.source.username = username; state.source.password = password;
+              writeSourceToInputs();
+            }
+            if (!username || !password) throw new Error("Completa Host, Usuario y Contraseña de Xtream Codes.");
+            const xtData = await fetchXtreamCatalog({ host, username, password, ext }, setConfigStatus);
+            state.data.live = xtData.live;
+            state.data.movies = xtData.movies;
+            state.data.series = xtData.series;
+          }
+          savePersistentState();
+          updateHomeSummary();
+          setConfigStatus(`¡Listo! Cargados ${state.data.live.length} Live, ${state.data.movies.length} Películas y ${state.data.series.length} Series.`);
+        } catch (err) {
+          setConfigStatus(`Error al cargar: ${err.message}`);
+        } finally {
+          state.isLoadingCatalog = false;
+          if (dom.loadAllSourcesBtn) dom.loadAllSourcesBtn.disabled = false;
+        }
+      }
+
+      function readInputsToSource() {
+        state.source = {
+          type: dom.sourceTypeSelect ? dom.sourceTypeSelect.value : "xtream",
+          host: dom.xtreamHostInput ? dom.xtreamHostInput.value.trim() : "",
+          username: dom.xtreamUserInput ? dom.xtreamUserInput.value.trim() : "",
+          password: dom.xtreamPassInput ? dom.xtreamPassInput.value.trim() : "",
+          ext: dom.xtreamFormatSelect ? dom.xtreamFormatSelect.value : "ts",
+          m3uUrl: dom.m3uUrlInput ? dom.m3uUrlInput.value.trim() : "",
+          m3uRaw: dom.m3uRawTextarea ? dom.m3uRawTextarea.value : ""
+        };
+      }
+
+      function writeSourceToInputs() {
+        if (dom.sourceTypeSelect) dom.sourceTypeSelect.value = state.source.type || "xtream";
+        if (dom.xtreamHostInput) dom.xtreamHostInput.value = state.source.host || "";
+        if (dom.xtreamUserInput) dom.xtreamUserInput.value = state.source.username || "";
+        if (dom.xtreamPassInput) dom.xtreamPassInput.value = state.source.password || "";
+        if (dom.xtreamFormatSelect) dom.xtreamFormatSelect.value = state.source.ext || "ts";
+        if (dom.m3uUrlInput) dom.m3uUrlInput.value = state.source.m3uUrl || "";
+        if (dom.m3uRawTextarea) dom.m3uRawTextarea.value = state.source.m3uRaw || "";
+        syncSourceFieldsVisibility();
+      }
+
+      function syncSourceFieldsVisibility() {
+        const isXtream = !dom.sourceTypeSelect || dom.sourceTypeSelect.value === "xtream";
+        if (dom.xtreamFields) dom.xtreamFields.style.display = isXtream ? "grid" : "none";
+        if (dom.m3uFields) dom.m3uFields.style.display = isXtream ? "none" : "grid";
+      }
+
+      function bindUiEvents() {
+        document.querySelectorAll("[data-navigate]").forEach((btn) => btn.addEventListener("click", () => navigateToPage(btn.dataset.navigate)));
+        if (dom.sourceTypeSelect) dom.sourceTypeSelect.addEventListener("change", syncSourceFieldsVisibility);
+        if (dom.loadAllSourcesBtn) dom.loadAllSourcesBtn.addEventListener("click", loadAllSources);
+        if (dom.saveSettingsBtn) dom.saveSettingsBtn.addEventListener("click", () => { readInputsToSource(); savePersistentState(); setConfigStatus("Configuración guardada correctamente."); });
+        if (dom.searchBox) dom.searchBox.addEventListener("input", renderCatalogItems);
+        if (dom.categorySelect) dom.categorySelect.addEventListener("change", renderCatalogItems);
+        if (dom.resetFilterBtn) dom.resetFilterBtn.addEventListener("click", () => { if (dom.searchBox) dom.searchBox.value = ""; if (dom.categorySelect) dom.categorySelect.value = "__ALL__"; renderCatalogItems(); });
+        if (dom.seasonDropdown) dom.seasonDropdown.addEventListener("change", () => renderSeasonEpisodes(dom.seasonDropdown.value, dom.selectedSeriesName ? dom.selectedSeriesName.textContent : ""));
+        if (dom.fullscreenBtn) dom.fullscreenBtn.addEventListener("click", () => setFullscreen(!state.fullscreen));
+        if (dom.exitFullscreenBtn) dom.exitFullscreenBtn.addEventListener("click", () => setFullscreen(false));
+        if (dom.stopBtn) dom.stopBtn.addEventListener("click", () => stopPlayback(false));
+        if (dom.fixAudioBtn) dom.fixAudioBtn.addEventListener("click", rescueMovieStream);
+        if (dom.externalBtn) dom.externalBtn.addEventListener("click", openInExternalVlc);
+        window.addEventListener("resize", syncNativeVideoBounds);
+        window.addEventListener("scroll", syncNativeVideoBounds, true);
+        document.addEventListener("keydown", (e) => {
+          const tag = document.activeElement && document.activeElement.tagName;
+          const isInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+          if ((e.key === "Escape" || e.key === "Backspace") && !isInput) {
+            if (state.fullscreen) { e.preventDefault(); setFullscreen(false); }
+            else if (state.currentPage !== "home") { e.preventDefault(); navigateToPage("home"); }
+          }
+        });
+      }
+
+      /* === VIDEOCONFERENCIA BIDIRECCIONAL LADO A LADO (WebSocket Relay, SIN P2P) + AJUSTES COMPLETOS === */
+      function initSideBySideVideoCall() {
+        const CALL_SETTINGS_KEY = "iptv_pro_videocall_settings_v1";
+
+        const widget = document.getElementById("pipCallWidget");
+        const header = document.getElementById("pipCallHeader");
+        const videosArea = document.getElementById("pipVideosArea");
+        const statusDot = document.getElementById("pipStatusDot");
+        const statusText = document.getElementById("pipStatusText");
+        const localVideo = document.getElementById("pipLocalVideo");
+        const remoteVideo = document.getElementById("pipRemoteVideo");
+        const remotePlaceholder = document.getElementById("pipRemotePlaceholder");
+
+        const openHomeBtn = document.getElementById("openPipHomeBtn");
+        const openCatalogBtn = document.getElementById("openPipCatalogBtn");
+        const layoutBtn = document.getElementById("pipLayoutBtn");
+        const sizeBtn = document.getElementById("pipSizeBtn");
+        const minimizeBtn = document.getElementById("pipMinimizeBtn");
+        const closeBtn = document.getElementById("pipCloseBtn");
+        const micBtn = document.getElementById("pipMicBtn");
+        const camBtn = document.getElementById("pipCamBtn");
+        const screenBtn = document.getElementById("pipScreenBtn");
+        const connectBtn = document.getElementById("pipConnectBtn");
+        const settingsBtn = document.getElementById("pipSettingsBtn");
+        const settingsPanel = document.getElementById("pipSettingsPanel");
+
+        const serverUrlInput = document.getElementById("pipServerUrl");
+        const roomIdInput = document.getElementById("pipRoomId");
+        const userNameInput = document.getElementById("pipUserName");
+        const cameraSelect = document.getElementById("pipCameraSelect");
+        const micSelect = document.getElementById("pipMicSelect");
+        const speakerSelect = document.getElementById("pipSpeakerSelect");
+        const resSelect = document.getElementById("pipResolutionSelect");
+        const fpsSelect = document.getElementById("pipFpsSelect");
+        const volSlider = document.getElementById("pipVolumeSlider");
+        const volValue = document.getElementById("pipVolumeValue");
+        const mirrorCheck = document.getElementById("pipMirrorCheck");
+        const echoCheck = document.getElementById("pipEchoCheck");
+        const noiseCheck = document.getElementById("pipNoiseCheck");
+        const gainCheck = document.getElementById("pipGainCheck");
+        const applySettingsBtn = document.getElementById("pipApplySettingsBtn");
+
+        let localStream = null;
+        let wsSocket = null;
+        let frameTimer = null;
+        let isConnected = false;
+        let micEnabled = true;
+        let camEnabled = true;
+        let sizeIndex = 1;
+        const sizeClasses = ["size-sm", "size-md", "size-lg"];
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        function setCallStatus(text, isLive = false) {
+          if (statusText) statusText.textContent = text;
+          if (statusDot) statusDot.classList.toggle("live", Boolean(isLive));
+        }
+
+        function saveCallSettings() {
+          try {
+            localStorage.setItem(CALL_SETTINGS_KEY, JSON.stringify({
+              serverUrl: serverUrlInput?.value.trim() || "",
+              roomId: roomIdInput?.value.trim() || "sala-iptv-1",
+              userName: userNameInput?.value.trim() || "Usuario",
+              cameraId: cameraSelect?.value || "",
+              micId: micSelect?.value || "",
+              speakerId: speakerSelect?.value || "",
+              resolution: resSelect?.value || "640x360",
+              fps: fpsSelect?.value || "15",
+              volume: volSlider?.value || "100",
+              mirror: mirrorCheck ? mirrorCheck.checked : true,
+              echo: echoCheck ? echoCheck.checked : true,
+              noise: noiseCheck ? noiseCheck.checked : true,
+              gain: gainCheck ? gainCheck.checked : true
+            }));
+          } catch (_) {}
+        }
+
+        function loadCallSettings() {
+          try {
+            const raw = localStorage.getItem(CALL_SETTINGS_KEY);
+            if (!raw) return;
+            const s = JSON.parse(raw);
+            if (serverUrlInput && s.serverUrl) serverUrlInput.value = s.serverUrl;
+            if (roomIdInput && s.roomId) roomIdInput.value = s.roomId;
+            if (userNameInput && s.userName) userNameInput.value = s.userName;
+            if (resSelect && s.resolution) resSelect.value = s.resolution;
+            if (fpsSelect && s.fps) fpsSelect.value = s.fps;
+            if (volSlider && s.volume != null) {
+              volSlider.value = s.volume;
+              if (volValue) volValue.textContent = `${s.volume}%`;
+              if (remoteVideo) remoteVideo.volume = Number(s.volume) / 100;
+            }
+            if (mirrorCheck && typeof s.mirror === "boolean") {
+              mirrorCheck.checked = s.mirror;
+              if (localVideo) localVideo.classList.toggle("mirrored", s.mirror);
+            }
+            if (echoCheck && typeof s.echo === "boolean") echoCheck.checked = s.echo;
+            if (noiseCheck && typeof s.noise === "boolean") noiseCheck.checked = s.noise;
+            if (gainCheck && typeof s.gain === "boolean") gainCheck.checked = s.gain;
+          } catch (_) {}
+        }
+
+        async function populateDevices() {
+          if (!navigator.mediaDevices?.enumerateDevices) return;
+          try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const fill = (sel, kind, prefix) => {
+              if (!sel) return;
+              const prev = sel.value;
+              sel.innerHTML = "";
+              devices.filter((d) => d.kind === kind).forEach((d, idx) => {
+                const opt = document.createElement("option");
+                opt.value = d.deviceId;
+                opt.textContent = d.label || `${prefix} ${idx + 1}`;
+                sel.appendChild(opt);
+              });
+              if (prev) sel.value = prev;
+            };
+            fill(cameraSelect, "videoinput", "Cámara");
+            fill(micSelect, "audioinput", "Micrófono");
+            fill(speakerSelect, "audiooutput", "Altavoz");
+          } catch (_) {}
+        }
+
+        async function startLocalMedia() {
+          stopLocalMedia();
+          const [wStr, hStr] = (resSelect?.value || "640x360").split("x");
+          const fpsNum = Number(fpsSelect?.value || 15);
+          const videoConstraints = {
+            width: { ideal: Number(wStr) || 640 },
+            height: { ideal: Number(hStr) || 360 },
+            frameRate: { ideal: fpsNum }
+          };
+          if (cameraSelect?.value) videoConstraints.deviceId = { exact: cameraSelect.value };
+
+          const audioConstraints = {
+            echoCancellation: echoCheck ? echoCheck.checked : true,
+            noiseSuppression: noiseCheck ? noiseCheck.checked : true,
+            autoGainControl: gainCheck ? gainCheck.checked : true
+          };
+          if (micSelect?.value) audioConstraints.deviceId = { exact: micSelect.value };
+
+          try {
+            localStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: audioConstraints });
+            if (localVideo) {
+              localVideo.srcObject = localStream;
+              localVideo.classList.toggle("mirrored", mirrorCheck ? mirrorCheck.checked : true);
+            }
+            if (speakerSelect?.value && remoteVideo?.setSinkId) {
+              remoteVideo.setSinkId(speakerSelect.value).catch(() => {});
+            }
+            await populateDevices();
+            setCallStatus("Cámara y mic activos", true);
+          } catch (err) {
+            setCallStatus("Sin permiso de cámara/mic", false);
+          }
+        }
+
+        function stopLocalMedia() {
+          if (localStream) {
+            localStream.getTracks().forEach((t) => t.stop());
+            localStream = null;
+          }
+          if (localVideo) localVideo.srcObject = null;
+        }
+
+        function disconnectRelay() {
+          if (frameTimer) { clearInterval(frameTimer); frameTimer = null; }
+          if (wsSocket) { try { wsSocket.close(); } catch (_) {} wsSocket = null; }
+          isConnected = false;
+          if (connectBtn) {
+            connectBtn.textContent = "🔌 Conectar";
+            connectBtn.classList.add("active");
+            connectBtn.classList.remove("off");
+          }
+          if (remotePlaceholder) remotePlaceholder.style.display = "flex";
+        }
+
+        function connectRelay() {
+          const url = serverUrlInput?.value.trim();
+          const room = roomIdInput?.value.trim() || "sala-iptv-1";
+          const user = userNameInput?.value.trim() || "Usuario";
+          if (!url || !/^wss?:\/\//i.test(url)) {
+            setCallStatus("Introduce URL ws:// o wss://", false);
+            if (settingsPanel) settingsPanel.classList.add("open");
+            return;
+          }
+          disconnectRelay();
+          saveCallSettings();
+          setCallStatus(`Conectando a ${room}...`, false);
+          try {
+            wsSocket = new WebSocket(`${url}${url.includes("?") ? "&" : "?"}room=${encodeURIComponent(room)}&user=${encodeURIComponent(user)}`);
+            wsSocket.onopen = () => {
+              isConnected = true;
+              setCallStatus(`En línea · ${room}`, true);
+              if (connectBtn) {
+                connectBtn.textContent = "⏹ Colgar";
+                connectBtn.classList.remove("active");
+                connectBtn.classList.add("off");
+              }
+              const fpsNum = Math.max(5, Math.min(30, Number(fpsSelect?.value || 15)));
+              frameTimer = setInterval(() => {
+                if (!wsSocket || wsSocket.readyState !== WebSocket.OPEN || !localVideo || !camEnabled) return;
+                if (localVideo.videoWidth > 0) {
+                  canvas.width = 320;
+                  canvas.height = 180;
+                  ctx.drawImage(localVideo, 0, 0, canvas.width, canvas.height);
+                  const frame = canvas.toDataURL("image/jpeg", 0.55);
+                  wsSocket.send(JSON.stringify({ type: "frame", room, user, frame }));
+                }
+              }, Math.round(1000 / fpsNum));
+            };
+            wsSocket.onmessage = (ev) => {
+              try {
+                const msg = JSON.parse(ev.data);
+                if (msg && msg.type === "frame" && msg.frame && remoteVideo) {
+                  remoteVideo.poster = msg.frame;
+                  if (remotePlaceholder) remotePlaceholder.style.display = "none";
+                }
+              } catch (_) {}
+            };
+            wsSocket.onerror = () => {
+              setCallStatus("Error servidor WebSocket", false);
+            };
+            wsSocket.onclose = () => {
+              disconnectRelay();
+              setCallStatus("Desconectado", false);
+            };
+          } catch (err) {
+            setCallStatus("Error al abrir conexión", false);
+          }
+        }
+
+        async function openWidget() {
+          if (!widget) return;
+          widget.classList.add("open");
+          widget.classList.remove("minimized");
+          loadCallSettings();
+          await startLocalMedia();
+        }
+
+        // Arrastre libre por pantalla (ratón y táctil)
+        let isDragging = false, dragX = 0, dragY = 0;
+        if (header && widget) {
+          header.addEventListener("pointerdown", (e) => {
+            if (e.target.closest("button")) return;
+            isDragging = true;
+            const r = widget.getBoundingClientRect();
+            dragX = e.clientX - r.left;
+            dragY = e.clientY - r.top;
+            widget.style.right = "auto";
+            widget.style.bottom = "auto";
+            widget.style.left = `${r.left}px`;
+            widget.style.top = `${r.top}px`;
+            header.setPointerCapture(e.pointerId);
+          });
+          header.addEventListener("pointermove", (e) => {
+            if (!isDragging) return;
+            const nx = Math.min(Math.max(0, e.clientX - dragX), Math.max(0, window.innerWidth - widget.offsetWidth));
+            const ny = Math.min(Math.max(0, e.clientY - dragY), Math.max(0, window.innerHeight - widget.offsetHeight));
+            widget.style.left = `${nx}px`;
+            widget.style.top = `${ny}px`;
+          });
+          const endDrag = () => { isDragging = false; };
+          header.addEventListener("pointerup", endDrag);
+          header.addEventListener("pointercancel", endDrag);
+        }
+
+        if (openHomeBtn) openHomeBtn.addEventListener("click", openWidget);
+        if (openCatalogBtn) openCatalogBtn.addEventListener("click", openWidget);
+        if (layoutBtn && videosArea) layoutBtn.addEventListener("click", () => videosArea.classList.toggle("layout-stacked"));
+        if (sizeBtn && widget) sizeBtn.addEventListener("click", () => {
+          widget.classList.remove(...sizeClasses);
+          sizeIndex = (sizeIndex + 1) % sizeClasses.length;
+          widget.classList.add(sizeClasses[sizeIndex]);
+        });
+        if (minimizeBtn && widget) minimizeBtn.addEventListener("click", () => widget.classList.toggle("minimized"));
+        if (closeBtn && widget) closeBtn.addEventListener("click", () => {
+          disconnectRelay();
+          stopLocalMedia();
+          widget.classList.remove("open");
+          setCallStatus("Videollamada cerrada", false);
+        });
+        if (micBtn) micBtn.addEventListener("click", () => {
+          micEnabled = !micEnabled;
+          if (localStream) localStream.getAudioTracks().forEach((t) => { t.enabled = micEnabled; });
+          micBtn.classList.toggle("off", !micEnabled);
+          micBtn.textContent = micEnabled ? "🎤 Mic" : "🔇 Mute";
+        });
+        if (camBtn) camBtn.addEventListener("click", () => {
+          camEnabled = !camEnabled;
+          if (localStream) localStream.getVideoTracks().forEach((t) => { t.enabled = camEnabled; });
+          camBtn.classList.toggle("off", !camEnabled);
+          camBtn.textContent = camEnabled ? "📷 Cam" : "🚫 Cam";
+        });
+        if (screenBtn) screenBtn.addEventListener("click", async () => {
+          if (!navigator.mediaDevices?.getDisplayMedia) return;
+          try {
+            const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+            stopLocalMedia();
+            localStream = screenStream;
+            if (localVideo) {
+              localVideo.srcObject = screenStream;
+              localVideo.classList.remove("mirrored");
+            }
+            setCallStatus("Compartiendo pantalla", true);
+          } catch (_) {}
+        });
+        if (connectBtn) connectBtn.addEventListener("click", () => {
+          if (isConnected) disconnectRelay();
+          else connectRelay();
+        });
+        if (settingsBtn && settingsPanel) settingsBtn.addEventListener("click", () => settingsPanel.classList.toggle("open"));
+        if (volSlider && volValue && remoteVideo) volSlider.addEventListener("input", () => {
+          volValue.textContent = `${volSlider.value}%`;
+          remoteVideo.volume = Number(volSlider.value) / 100;
+        });
+        if (mirrorCheck && localVideo) mirrorCheck.addEventListener("change", () => localVideo.classList.toggle("mirrored", mirrorCheck.checked));
+        if (applySettingsBtn) applySettingsBtn.addEventListener("click", async () => {
+          saveCallSettings();
+          await startLocalMedia();
+          if (settingsPanel) settingsPanel.classList.remove("open");
+        });
+      }
+
+      function init() {
+        loadPersistentState();
+        writeSourceToInputs();
+        bindUiEvents();
+        initSideBySideVideoCall();
+        updateHomeSummary();
+        navigateToPage("home");
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+    })();
+  </script>
+</body>
+</html>

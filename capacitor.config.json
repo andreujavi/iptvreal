@@ -1,0 +1,14 @@
+{
+  "appId": "com.xavi.iptvmobile",
+  "appName": "IPTV Pro TV Box",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
